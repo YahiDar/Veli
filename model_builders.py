@@ -1,4 +1,4 @@
-from veli import *
+from Veli import *
 from learning_utils import *
 
 def model_loader(model_name, **kwargs):
@@ -6,11 +6,9 @@ def model_loader(model_name, **kwargs):
     
     config = {**kwargs}
 
-    model = veli(input_dim = config['input_dim'],
+    model = Veli(input_dim = config['input_dim'],
                     latent_dim = config['latent_dim'],
                     hidden_dim = config['hidden_dim'],
-                    unit_var_y = config['unit_var_y'],
-                    unit_var_z = config['unit_var_z'],
                     no_relu = config['no_relu']
         ).to(config['device'])
     
@@ -23,8 +21,7 @@ def model_testing(config_path,
                   dataframes, 
                   dataloaders, 
                   error_calculation_range_start = 0, 
-                  error_calculation_range_end = float('inf'),
-                  return_how = 'single'):
+                  error_calculation_range_end = float('inf')):
     
         loaded_params = load_hyperparameters(config_path)
         logs_path = './logs/'

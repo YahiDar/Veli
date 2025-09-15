@@ -5,10 +5,8 @@ import numpy as np
 import random
 import os
 from utils.geoutils import *
-# from metadata_creation import *
-import metadata_creation
 
-STATIONS_WITHIN_GRIDS = load_json_file(f'{os.path.dirname(metadata_creation.ROOT)}/metadata/stations_within_grids/stations_within_grids_5000.json')
+# STATIONS_WITHIN_GRIDS = load_json_file(f'{os.path.dirname(metadata_creation.ROOT)}/metadata/stations_within_grids/stations_within_grids_5000.json')
 # SEED = 1999
 ''' DATASET 1 WITH VAL '' '''
 '''
@@ -19,17 +17,10 @@ def load_dataset(path, city, shuffle_col = False):
     #So far, implemented cities are: 
     #implemented_cities = ['rotterdam', 'utrecht', 'amsterdam', 'groningen', 'hague', 'ijmuiden', 'nijmegen']
     
-    if city == 'rotterdam':
-        final_path_lcs = os.path.join(path,'main_rotterdam','lcs.csv')
-        final_path_ref = os.path.join(path,'main_rotterdam','ref.csv')
-    elif city == 'utrecht':
-        final_path_lcs = os.path.join(path,'main_utrecht','lcs.csv')
-        final_path_ref = os.path.join(path,'main_utrecht','ref.csv')
-    else:
-        file_list_lcs = [k for k in os.listdir(path) if city in k and 'lcs' in k]
-        file_list_ref = [k for k in os.listdir(path) if city in k and 'ref' in k]
-        final_path_lcs = os.path.join(path,next((f for f in file_list_lcs if f.split('_')[0] == city), None))
-        final_path_ref = os.path.join(path,next((f for f in file_list_ref if f.split('_')[0] == city), None))
+    file_list_lcs = [k for k in os.listdir(path) if city in k and 'lcs' in k]
+    file_list_ref = [k for k in os.listdir(path) if city in k and 'ref' in k]
+    final_path_lcs = os.path.join(path,next((f for f in file_list_lcs if f.split('_')[0] == city), None))
+    final_path_ref = os.path.join(path,next((f for f in file_list_ref if f.split('_')[0] == city), None))
 
     
     if not shuffle_col:
@@ -160,7 +151,7 @@ def prepare_data(train_df,
         batch_size=batch_size, 
         shuffle=shuffle,  # No shuffling to maintain time order
         time_col_name=time_col_name,
-        mask_as_channel=mask_as_channel,  # Set to True to match veli input expectation [B, 2, D]
+        mask_as_channel=mask_as_channel,  # Set to True to match Veli input expectation [B, 2, D]
         num_workers=4,
         pin_memory=True,
         mask_value = mask_value
@@ -171,7 +162,7 @@ def prepare_data(train_df,
         batch_size=batch_size, 
         shuffle=shuffle,  # No shuffling to maintain time order
         time_col_name=time_col_name,
-        mask_as_channel=mask_as_channel,  # Set to True to match veli input expectation [B, 2, D]
+        mask_as_channel=mask_as_channel,  # Set to True to match Veli input expectation [B, 2, D]
         num_workers=4,
             pin_memory=True,
         mask_value = mask_value
@@ -183,7 +174,7 @@ def prepare_data(train_df,
             batch_size=batch_size, 
             shuffle=shuffle,  # No shuffling to maintain time order
             time_col_name=time_col_name,
-            mask_as_channel=mask_as_channel,  # Set to True to match veli input expectation [B, 2, D]
+            mask_as_channel=mask_as_channel,  # Set to True to match Veli input expectation [B, 2, D]
             num_workers=4,
                 pin_memory=True,
         mask_value = mask_value

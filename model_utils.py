@@ -6,7 +6,6 @@ import torch.distributions as dist
 from torch.distributions import Normal, kl_divergence
 import torch.special as sp
 
-from metadata_creation import *
 from tensor_creation import *
 
 import numpy as np
@@ -75,7 +74,7 @@ def calculate_elbo(model_outputs,
     Computes the negative ELBO for the extended Veli with dual-latent inference.
 
     Args:
-        model_outputs (dict): Output from veli.forward(), containing:
+        model_outputs (dict): Output from Veli.forward(), containing:
             'x_recon',           # mean of p(x_noise|y,z)
             'z_mean', 'z_logvar',
             'prior_mean', 'prior_logvar',
@@ -103,7 +102,7 @@ def calculate_elbo(model_outputs,
         recon_elem = 0.5 * (masked_loss(x_recon, x_original, mask=u_mask, loss_type=loss_type,return_mean=False)/ (logvar_sens.exp().clamp(min=1e-6)) + logvar_sens + torch.tensor(math.log(2*math.pi), device=logvar_sens.device, dtype=logvar_sens.dtype))
 
     recon_loss =  recon_elem.sum(dim=1).mean() 
-
+    #Note: the implementation of this KL divergence is analytical. You can technically use the closed-form expression to make it faster.
     Qy = dist.Normal(loc=y_mean, scale=torch.exp(0.5 * y_logvar))
     Py = dist.Normal(loc=y_prior_mean, scale=torch.exp(0.5 * y_prior_logvar))
     kl_y = dist.kl_divergence(Qy, Py).sum(dim=1).mean() 
@@ -112,11 +111,9 @@ def calculate_elbo(model_outputs,
     kl_z = dist.kl_divergence(Qz, Pz).sum(dim=1).mean() 
     
 
-    sensor_noise_mean_loss = torch.tensor([0], device=z_mean.device)
-
 
     total_loss = recon_loss * reconstruction_factor + kl_y * beta_y + kl_z * beta_z 
-    return  total_loss, recon_loss, kl_z, kl_y,
+    return  total_loss, recon_loss, kl_z, kl_y
 
 
 def student_t_recon_loss(x, mu, logvar, nu):
@@ -163,11 +160,9 @@ def infer_to_dataframe(model,
                        inference_loader, 
                        return_mu_var=False,
                        mu_var_y = False,
-                       unit_gaussian = False,
                        return_var = True,
                        return_z = False, 
                        infer_na = False,
-                       skip_reparamtrization = False,
                        return_std = False,
                        reparameterize_y=False,
                        add_noise = False):
@@ -380,10 +375,8 @@ def calculate_column_errors(df_true, df_pred, exclude_cols=['time']):
 def calculate_error_metrics(df, 
                             reference_columns=None, 
                             how='single', 
-                            mape_limit = 2, 
                             rmse = True, 
-                            weight_by_std = False,
-                            mre_threshold = 10):
+                            weight_by_std = False):
     """
     Calculate MAE, MSE, and MAPE for each column in the DataFrame compared to
     the average of the reference columns, ignoring any NaN values in either
@@ -510,14 +503,6 @@ def calculate_error_metrics(df,
 
     return results_df
 
-# Example Usage (requires a sample DataFrame 'df')
-# Assuming df is a pandas DataFrame with columns like 'time', 'ref1', 'ref2', 'colA', 'colB'
-# df = pd.DataFrame(...) # Load or create your data here
-# reference_cols = ['ref1', 'ref2']
-# error_metrics_df = calculate_error_metrics(df, reference_columns=reference_cols, how='single')
-# print(error_metrics_df)
-
-
 def create_average_dataframe(df, 
                              reference_column, 
                              time_column='time',
@@ -589,10 +574,6 @@ def create_average_dataframe(df,
 
 
 
-# Assuming you have:
-# - mu: list of numpy arrays, each of shape (1,2)
-# - selected_points: DataFrame with columns 'time', 10 sensor columns, and 'color'
-
 def sample_input_and_latent(error_output, model, 
                             n=10,
                             latent_mu = ['mu1','mu2'],
@@ -648,191 +629,6 @@ edit to make it return the output as well??
 
 
 
-def plot_sensors_mu_and_outputs(mu, selected_points, outputs, probability = 1.0, mu_var_size = 2, marker = 'o', hide_non_na = False, variable_name = 'mu'):
-    '''
-    mu can also be logvar if same dimension
-    '''
-    # Extract sensor columns (assuming they're all columns except 'time' and 'color')
-    sensor_columns = [col for col in selected_points.columns if col not in ['time', 'color']]
-    num_sensors = len(sensor_columns)
-    # Create a figure with three subplots
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(24, 6), gridspec_kw={'wspace': 0.3})
-    
-    marker_size = 30
-    # Choose which sensor to use for connections (using the first one)
-    connection_sensor = sensor_columns[-1]
-    
-    # First subplot: Input sensor values over time
-    sensor_points = []  # Store coordinates for each sensor point
-    emergency_pointi = None
-    emergency_point = None
-    for idx, row in selected_points.iterrows():
-        time = selected_points.index[idx]
-        # Get color from the DataFrame
-        point_color = row['color']
-        
-        # If color is stored as string, convert it to RGB
-        if isinstance(point_color, str):
-            # Handle different string formats
-            if point_color.startswith('rgb'):
-                rgb_values = point_color.strip('rgb()').split(',')
-                point_color = [float(v)/255 for v in rgb_values]
-            elif point_color.startswith('#'):
-                point_color = mcolors.hex2color(point_color)
-        
-            # Plot each sensor value at this time point
-        for color_i, sensor in enumerate(sensor_columns):
-            scale = np.linspace(1.0, 0.1, num_sensors)[color_i]
-            adjusted_color = tuple([scale*x for x in point_color])
-            if marker == 'numbers':
-                ax1.scatter(time, row[sensor], color=adjusted_color, s=30, zorder=3, marker=f'${color_i}$')
-
-            else:
-                ax1.scatter(time, row[sensor], color=adjusted_color, s=30, zorder=3, marker=marker)
-
-            if not pd.isna(row[sensor]):
-                emergency_pointi = row[sensor]
-            # Store coordinates of the connection sensor points
-            if sensor == connection_sensor: #this should be edited to be honest - it gives nans which is bad :)
-                if pd.isna(row[sensor]):
-                    sensor_points.append((time, emergency_pointi, point_color))
-                else:
-                    sensor_points.append((time, row[sensor], point_color))
-            # Store coordinates of the connection sensor points
-    
-    # Second subplot: mu points
-    if mu_var_size == 2:
-        mu_points = []  # Store coordinates for mu points
-        
-        for idx, (mu_point, row) in enumerate(zip(mu, selected_points.itertuples())):
-            point_color = row.color
-            
-            # Convert color if needed (same as above)
-            if isinstance(point_color, str):
-                if point_color.startswith('rgb'):
-                    rgb_values = point_color.strip('rgb()').split(',')
-                    point_color = [float(v)/255 for v in rgb_values]
-                elif point_color.startswith('#'):
-                    point_color = mcolors.hex2color(point_color)
-            
-            # Plot the mu point
-    
-            ax2.scatter(mu_point[0], mu_point[1], color=point_color, s=50, zorder=3)
-            mu_points.append((mu_point[0], mu_point[1]))
-    else:
-        for idx, (mu_point, row) in enumerate(zip(mu, selected_points.itertuples())):
-
-            time = selected_points.index[idx]
-            point_color = row.color
-            
-            # Convert color if needed (same as above)
-            if isinstance(point_color, str):
-                if point_color.startswith('rgb'):
-                    rgb_values = point_color.strip('rgb()').split(',')
-                    point_color = [float(v)/255 for v in rgb_values]
-                elif point_color.startswith('#'):
-                    point_color = mcolors.hex2color(point_color)
-            
-            # Plot the mu point
-
-            for color_i, point in enumerate(mu_point):
-                if hide_non_na and not pd.isna(row[color_i+1]):
-                    marker_size = 0.5
-                else:
-                    marker_size = 50
-                
-                scale = np.linspace(1.0, 0.1, num_sensors)[color_i]
-                adjusted_color = tuple([scale*x for x in point_color])
-                if marker =='numbers':
-                    ax2.scatter(time, point, color=adjusted_color, s=marker_size, zorder=3, marker=f'${color_i}$')
-                
-                else:
-                    ax2.scatter(time, point, color=adjusted_color, s=marker_size, zorder=3, marker=marker)
-
-    
-    # Third subplot: Output sensor values over time
-    output_points = []  # Store coordinates for each output sensor point
-    
-    for idx, row in outputs.iterrows():
-        time = outputs.index[idx]
-        # Get color from the DataFrame (assuming it has the same structure as selected_points)
-        point_color = row['color']
-        
-        # If color is stored as string, convert it to RGB
-        if isinstance(point_color, str):
-            # Handle different string formats
-            if point_color.startswith('rgb'):
-                rgb_values = point_color.strip('rgb()').split(',')
-                point_color = [float(v)/255 for v in rgb_values]
-            elif point_color.startswith('#'):
-                point_color = mcolors.hex2color(point_color)
-        
-        # Plot each sensor value at this time point
-        for color_i, sensor in enumerate(sensor_columns):
-            scale = np.linspace(1.0, 0.1, num_sensors)[color_i]
-            adjusted_color = tuple([scale*x for x in point_color])
-            if marker == 'numbers':
-                point = ax3.scatter(time, row[sensor], color=adjusted_color, s=30, zorder=3, marker=f'${color_i}$')
-            
-            else:
-                point = ax3.scatter(time, row[sensor], color=adjusted_color, s=30, zorder=3, marker=marker)
-            
-            if not pd.isna(row[sensor]):
-                emergency_point = row[sensor]
-            # Store coordinates of the connection sensor points
-            if sensor == connection_sensor: #this should be edited to be honest - it gives nans which is bad :)
-                if pd.isna(row[sensor]):
-                    output_points.append((time, emergency_point, point_color))
-                else:
-                    output_points.append((time, row[sensor], point_color))
-
-    if mu_var_size == 2:
-        for i, ((time, sensor_val, color), (mu_x, mu_y)) in enumerate(zip(sensor_points, mu_points)):
-            # if pd.isna(sensor_val):
-            #         sensor_val = 0
-            con = ConnectionPatch(
-                xyA=(time, sensor_val), coordsA=ax1.transData,
-                xyB=(mu_x, mu_y), coordsB=ax2.transData,
-                color=color, linestyle='--', alpha=0.6
-            )
-            fig.add_artist(con)
-
-        # Create connecting lines from mu to outputs using ConnectionPatch
-        for i, ((mu_x, mu_y), (time, output_val, color)) in enumerate(zip(mu_points, output_points)):
-            # if pd.isna(output_val):
-            #     return output_points
-            con = ConnectionPatch(
-                xyA=(mu_x, mu_y), coordsA=ax2.transData,
-                xyB=(time, output_val), coordsB=ax3.transData,
-                color=color, linestyle='--', alpha=0.6
-            )
-            fig.add_artist(con)
-    
-    # Customize the first subplot (inputs)
-    ax1.set_xlabel('Time (order of happening)')
-    ax1.set_ylabel('Sensor Value')
-    ax1.set_title('Input Sensor Values')
-    ax1.grid(True, linestyle='--', alpha=0.7)
-
-    # Customize the second subplot (mu)
-    ax2.set_xlabel('Time (order of happening)')
-    ax2.set_ylabel(variable_name)
-    ax2.set_title(f'Selected Points in {variable_name} Space')
-    ax2.grid(True, linestyle='--', alpha=0.7)
-
-    # Customize the third subplot (outputs)
-    ax3.set_xlabel('Time (order of happening)')
-    ax3.set_ylabel('Sensor Value')
-    ax3.set_title('Output Sensor Values')
-    ax3.grid(True, linestyle='--', alpha=0.7)
-
-    # Adjust layout
-    # plt.tight_layout()
-    
-    return fig, (ax1, ax2, ax3)
-
-
-
 
 
 def save_model(model, path):
@@ -865,13 +661,6 @@ def infer_from_z(model, z, data_point = None):
     
     
     
-
-
-
-# def skip_reparameterization(model, m, l, out_only = True):
-#     if out_only:
-#         return model.decode(m)
-#     return model.decode(m), m, l
 
 
 
