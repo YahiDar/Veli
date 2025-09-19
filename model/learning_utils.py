@@ -32,6 +32,7 @@ def load_hyperparameters(config_path):
 
 def move_cfg(config_path, destination='testing_done'):
     """
+    non-integral
     Move a config file to either 'testing_done' or 'storage' directory and modify its JSON content.
     
     Parameters:

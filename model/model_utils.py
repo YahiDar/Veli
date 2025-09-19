@@ -1,23 +1,16 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-import torch.optim as optim
 import torch.distributions as dist
-from torch.distributions import Normal, kl_divergence
-import torch.special as sp
 
-from tensor_creation import *
 
 import numpy as np
 import pandas as pd
 import random
 import re
 
+from model.tensor_creation import *
 
 import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
-from matplotlib.lines import Line2D
-from matplotlib.patches import ConnectionPatch
 
 
 
@@ -74,7 +67,7 @@ def calculate_elbo(model_outputs,
     Computes the negative ELBO for the extended Veli with dual-latent inference.
 
     Args:
-        model_outputs (dict): Output from Veli.forward(), containing:
+        model_outputs (dict): Output from model.Veli.forward(), containing:
             'x_recon',           # mean of p(x_noise|y,z)
             'z_mean', 'z_logvar',
             'prior_mean', 'prior_logvar',

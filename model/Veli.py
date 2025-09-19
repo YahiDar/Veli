@@ -7,9 +7,9 @@ import pandas as pd
 
 
 
-from learning_utils import *
-from tensor_creation import *
-from model_utils import *
+from model.learning_utils import *
+from model.tensor_creation import *
+from model.model_utils import *
 
 
 
@@ -42,7 +42,8 @@ def train_vae(model,
             reorder_probability = 0.5,
             loss_type = 'huber',
             print_loss = True,
-            clip_gradient=True):
+            clip_gradient=True,
+            train_log_path = None):
     model.train()
     kl_y_total = 0
     kl_z_total = 0
@@ -98,8 +99,9 @@ def train_vae(model,
        
         print(f'====> Epoch: {epoch} Average loss: {avg_loss:.6f} '
             f'(Recon: {avg_recon_loss:.6f}, KL: {avg_kl_loss:.6f}), kl_y_loss: {avg_kl_y_total}, kl_z_loss: {avg_kl_z_total})')
-        log_message(f'====> Epoch: {epoch} Average loss: {avg_loss:.6f} '
-            f'(Recon: {avg_recon_loss:.6f}, KL: {avg_kl_loss:.6f}), kl_y_loss: {avg_kl_y_total}, kl_z_loss: {avg_kl_z_total})')
+        
+    log_message(f'====> Epoch: {epoch} Average loss: {avg_loss:.6f} '
+        f'(Recon: {avg_recon_loss:.6f}, KL: {avg_kl_loss:.6f}), kl_y_loss: {avg_kl_y_total}, kl_z_loss: {avg_kl_z_total})', log_path=train_log_path)
 
     
     return avg_loss, avg_recon_loss, avg_kl_loss, avg_kl_z_total, avg_kl_y_total

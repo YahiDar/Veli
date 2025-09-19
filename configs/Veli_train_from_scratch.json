@@ -1,7 +1,6 @@
 {
     "dataset_path": "/home/yahia/final_dataset_replication/full_dataset",
 
-    "save_model_bool": true,
     "load_pretrained": false,
 
     

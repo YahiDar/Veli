@@ -1,5 +1,5 @@
-from Veli import *
-from learning_utils import *
+from model.Veli import *
+from model.learning_utils import *
 
 def model_loader(model_name, **kwargs):
 
@@ -31,19 +31,12 @@ def model_testing(config_path,
         path_to_pretrained = os.path.join(stored_models_path,os.path.basename(config_path).split('.json')[0]+'.pth')
         # Hyperparameters
         model_name = loaded_params['model_name']
-        hidden_factor = loaded_params['hidden_factor']
         hidden_dim = loaded_params['hidden_dim']
         latent_dim = loaded_params['latent_dim']
-        output_hidden = loaded_params.get('output_hidden', None)
         
-        unit_var = loaded_params.get('unit_var_z', False)
-        unit_var_z = loaded_params.get('unit_var_z', False)
-        unit_var_y = loaded_params.get('unit_var_y', False)
-        bias = loaded_params.get('bias',True)
-        dropout=loaded_params.get('dropout',False)
         no_relu = loaded_params.get('no_relu',False)
-        test_log_path = os.path.join(logs_path,os.path.basename(config_path).split('.json')[0],'test_log.txt')
-        #     test_log_path = os.path.join(loaded_params['log_path'],'test_log.txt')
+        test_log_path = os.path.join(logs_path,os.path.basename(config_path).split('.json')[0],'test_log.log')
+        #     test_log_path = os.path.join(loaded_params['log_path'],'test_log.log')
         if not os.path.exists(os.path.dirname(test_log_path)):
                 os.makedirs(os.path.dirname(test_log_path))
         device = torch.device(loaded_params['device'])
@@ -51,14 +44,7 @@ def model_testing(config_path,
         model = model_loader(model_name = model_name,
                         input_dim = len(next(iter(dataframes.items()))[1].columns)-1,
                         hidden_dim = hidden_dim,
-                        hidden_factor = hidden_factor,
-                        output_hidden = output_hidden,
                         latent_dim = latent_dim,
-                        bias=bias,
-                        unit_var = unit_var,
-                        unit_var_y = unit_var_y,
-                        unit_var_z = unit_var_z,
-                        dropout = dropout,
                         no_relu = no_relu,
                         device = device)
         model.load_state_dict(torch.load(path_to_pretrained,weights_only=True))
@@ -93,7 +79,7 @@ def model_testing(config_path,
 
                 # --- Inference and Self-Reconstruction ---
                 # Assuming infer_to_dataframe is defined elsewhere
-                output_df = infer_to_dataframe(model, value, dataloaders[key], return_mu_var=False, return_z=False, skip_reparamtrization=True)
+                output_df = infer_to_dataframe(model, value, dataloaders[key], return_mu_var=False, return_z=False)
 
                 # Assuming calculate_column_errors is defined elsewhere
                 errors = calculate_column_errors(value, output_df)

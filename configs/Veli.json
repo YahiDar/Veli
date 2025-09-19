@@ -1,7 +1,6 @@
 {
     "dataset_path": "/home/yahia/final_dataset_replication/full_dataset",
 
-    "save_model_bool": true,
     "load_pretrained": false,
 
     
@@ -46,7 +45,7 @@
     "epoch_print_divider": 1,
     "print_loss": true,
     "device": "cuda",
-    "model_save_period": 10
+    "model_save_period": 33
 
 
 }
