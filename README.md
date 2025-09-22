@@ -2,9 +2,7 @@
 
 Access the dataset repository through the [Air Quality Sensor Data Repository (AQ-SDR) Here](https://github.com/YahiDar/AQ-SDR)
 
-## Basic information:
-
-Make sure to download the dataset and run the instructions. The shell script in the AQ-SDR repository creates the dataset in the format required for this repository.
+# Basic information:
 
 For the training and testing scripts, make sure to specify the required directory (`train_veli.py` requires the EU data directory, `fine_tune_taiwan.py` requires the taiwanese out of distribution data. `test_veli.py` works on either of them).
 
@@ -12,11 +10,161 @@ The `requirements.txt` file has all the libraries required to run this model. We
 
 The dataset is large in size, but the model is lightweight, so you can make it run as long as you have at least 500MB of VRAM.
 
+Make sure to download the dataset and run the instructions. The shell script in the AQ-SDR repository creates the dataset in the format required for this repository. The datasets should have the following two directory tress:
+```
+
+```
+
+```
+
+```
+
+
 If you are going to use either this work on the AQ-SDR dataset, please make sure to cite
 
 ```
 
 ```
 
-## Details
+# Details
+Inside the `/model/` folder you will find:
 
+- The PyTorch model and model building files are all available in `Veli.py`. 
+- The loss functions among other model building supports are in the `model_utils.py` file.
+- The functions to create dataset tensors and dataloaders are in the `tensor_creation` file.
+- Support functions for model builders and learning utilities are in the `model_builders.py` and `learning_utils.py`, repsectively.
+
+
+## Training
+
+### Training from scratch
+
+To run the training, you can use the `train_veli.py` script. You must define a configration file from the `./configs/`. If you wish to train from scratch, you can use the `./configs/Veli_train_from_scratch.json` config file. We show below an explanation of the config files.
+
+You can use the following template on bash to run it:
+
+```
+$ python train_veli.py --config_path "./configs/Veli_train_from_scratch.json"
+
+```
+You can also define additional arguments `stored_models_path` and `logs_path` to define where you want to store the trained models and log files. The default will be in the directory of the repository under folders `/trained_models/` and `/logs/`, respectively. This repository contains a pre-trained weight in `./trained_models/Veli.pth` and a fine-tuned weight in `./trained_models/Veli_taiwan.pth`.
+
+You have to define the directory of the data inside the config file at `./configs/Veli.json` under the key `dataset_path`.
+The dataset path should be the folder that contains the following two folders: `prepared_lcs_bulk` and `pre_prepared_datasets_unfiltered`.
+
+### Fine-tuning for out of distribution data
+
+
+To fine tune the data on out-of-distribution data, use:
+```
+$ python fine_tune_taiwan.py --config_path "./configs/Veli_taiwan.json" --ood "/path/to/out_of_distribution_data"
+
+```
+Inside the config file, you have to define key `pretrained_config_path` to find the pre-trained weights that you want to fine-tune on.
+
+Similarily, you can define paths `stored_models_path` and `logs_path` similar to training. You need to also have 
+
+
+## Testing
+
+To test on a pre-trained model, feel free to use:
+
+```
+$ python test_veli.py --config_path "./configs/Veli.json"
+
+```
+You can also use argument `stored_models_path` to indicate where the weights are stored, otherwise it will seek in `./trained_models/`.
+
+IMPORTANT: The script relies on finding a model with the same name as the config file. Make sure the config file name matches the name of the model you are seeking.
+
+If you want to test on out-of-distribution (ood) data, make sure to use the following arguments: `test_ood` and `ood_data`. `test_ood` is a flag that lets the script know you want to test on ood data, and `ood_data` is the path where the ood data is. **Both arguments are required**.
+
+The ood_data path should be the folder that contains the folders `ood_data_bulk` and `prepared_ood_datasets`.
+
+Example bash:
+
+```
+$ python test_veli.py --config_path "./configs/Veli_taiwan.json" --test_ood --ood_data "/path/to/ood_data"
+
+```
+
+
+The following is a sample output from the testing script (on in-distribution data):
+
+```
+========================= FINAL RESULTS SUMMARY ==========================================
+           Self Recon Error  No-model MAE (mean)  Denoise MAE (mean)  Denoise MAE (single)  Denoise RMSE (mean)  Denoise RMSE (single)  No-model RMSE (mean)
+City                                                                                                                                                        
+rotterdam           23.0769              21.2079              3.7245                3.7245               5.0753                 5.0753               42.1310
+utrecht             32.6548              24.0664              4.3244                4.3244               6.1100                 6.1100               39.4923
+amsterdam           12.3240              11.8206              3.6313                3.6313               5.3375                 5.3375               20.2712
+groningen            3.0075               3.2397              3.2346                3.2346               4.5635                 4.5635                4.7124
+hague                3.0174               3.4428              3.4081                3.4081               4.5547                 4.5547                4.6346
+ijmuiden             3.2863               4.2821              3.5752                3.5752               4.5629                 4.5629                7.2654
+nijmegen             3.0306               5.4456              5.3441                5.3441               7.0366                 7.0366                7.4129
+==========================================================================================
+
+
+```
+
+
+## Configuration files arguments
+
+The following is a description of the meaning behind config files and the usage.
+
+```
+{
+    "dataset_path": "/home/yahia/final_dataset_replication/full_dataset", #the path to the dataset (in distribution)
+
+    "pretrained_config_path": "/home/yahia/Veli/configs/Veli.json", #for out of distribution data fine-tuning: define the config file for the pre-trained model to fine-tune on. required.
+
+    "load_pretrained": false, #start from a pretrained file
+
+    
+    "train_split": "all", #train on all dataset with no validation?
+    "train_suffix": "_lcs", suffix for the training data (lcs for low cost sensor as per AQ-SDR design)
+    "test_suffix": "_ref", suffix for testing data (ref for reference station as per AQ-SDR design)
+    "shuffle_data_cols": true, #shuffle the columns to make sure the model doesn't overfit on column position, true will shuffle
+    "shuffle_cities_order": true, #shuffle cities loading order, true will shuffle
+    "full_shuffle": true, #shuffle after loading everything, true will shuffle
+    "mask_value": 0, #what value to replace the NA values with
+
+
+    "fill_hour_rows": false, #bring back hours that have ALL NA values, false will not fill
+    
+    
+    "test": true, #do a testing at the end of the training, true will test
+
+    "model_name": "Veli", #name of the architecture to load. Only Veli is available.
+    "loss": "huber", #implementation for the reconstruction loss. available: huber, SE (squared errors), studentT
+    "distribution": "gaussian", #assumption of distribution as per VAE, only gaussian is supported
+
+
+    "no_relu": false, #do not include relu. false WILL include relu
+    "hidden_dim": 32, #size of hidden dimensions for all feed forward layers (aside from input/output/encoding/decoding)
+    "latent_dim": 1, #size of the latent dimension for all blocks
+    "beta_z": 10, #weight of beta_z as per the loss function
+    "beta_y": 0.1, #weight of beta_y as per the loss function
+    "reconstruction_factor": 1, #weight of the reoconstruction factor as per the loss function
+
+
+    "shuffle_time_order": true, #shuffle time order (lose temporal information). true WILL shuffle
+    "shuffle_sensor_order": true, #randomly shuffle columns (again). true WILL shuffle.
+    "reorder_probability": 0.5, #probability at which to shuffle sensor order (above)
+
+    "batch_size": 64, 
+    "learning_rate": 1e-6, #starting learning rate
+    "optimizer_step_size": 10, #for the learning rate scheduler
+    "optimizer_gamma": 0.5, #for the learning rate scheduler
+    "num_epochs": 100,
+    "clip_gradient": true, #ensure stability - true WILL clip the gradient
+
+    "epoch_print_divider": 1, #print out information every n epochs
+    "print_loss": true, #print out loss information during training
+    "device": "cuda", #device to use for training/testing
+    "model_save_period": 33 #store an additional weight every n epoch
+
+
+}
+
+```
