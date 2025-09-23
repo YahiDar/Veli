@@ -2,6 +2,14 @@
 
 Access the dataset repository through the [Air Quality Sensor Data Repository (AQ-SDR) Here](https://github.com/YahiDar/AQ-SDR)
 
+
+If you are going to use either this work on the AQ-SDR dataset, please make sure to cite
+
+```
+
+```
+
+
 # Basic information:
 
 For the training and testing scripts, make sure to specify the required directory (`train_veli.py` requires the EU data directory, `fine_tune_taiwan.py` requires the taiwanese out of distribution data. `test_veli.py` works on either of them).
@@ -18,12 +26,48 @@ Make sure to download the dataset and run the instructions. The shell script in 
 ```
 
 ```
+# Environment Setup
+
+All packages and dependencies used are available via two options:
+- `requirements.txt`
+- `pyproject.toml` (Poetry)
+
+This guide assumes you are using a bash-based tool (linux/mac)
+You can install all necessary packages **EXACTLY** following our work using the following commands:
 
 
-If you are going to use either this work on the AQ-SDR dataset, please make sure to cite
 
+## 1. Using Python Virtual Environment
+
+### a) With `requirements.txt`
+```bash
+# Create and activate a virtual environment
+python3 -m venv veli
+source veli/bin/activate   # On Windows: veli\Scripts\activate
+pip install -r requirements.txt
 ```
 
+### b) With `poetry.toml`
+Install poetry if not installed (feel free to create a virtual environment beforehand)
+```bash
+pip install poetry
+```
+
+Create and activate the virtual environment + install deps. Also activate the shell.
+```bash
+poetry install
+
+poetry shell
+```
+
+### c) Using Conda
+
+```bash
+conda create -n veli python=3.10
+
+conda activate veli
+
+pip install -r requirements.txt
 ```
 
 # Details
@@ -43,8 +87,8 @@ To run the training, you can use the `train_veli.py` script. You must define a c
 
 You can use the following template on bash to run it:
 
-```
-$ python train_veli.py --config_path "./configs/Veli_train_from_scratch.json"
+```bash
+python train_veli.py --config_path "./configs/Veli_train_from_scratch.json"
 
 ```
 You can also define additional arguments `stored_models_path` and `logs_path` to define where you want to store the trained models and log files. The default will be in the directory of the repository under folders `/trained_models/` and `/logs/`, respectively. This repository contains a pre-trained weight in `./trained_models/Veli.pth` and a fine-tuned weight in `./trained_models/Veli_taiwan.pth`.
@@ -56,8 +100,8 @@ The dataset path should be the folder that contains the following two folders: `
 
 
 To fine tune the data on out-of-distribution data, use:
-```
-$ python fine_tune_taiwan.py --config_path "./configs/Veli_taiwan.json" --ood "/path/to/out_of_distribution_data"
+```bash
+python fine_tune_taiwan.py --config_path "./configs/Veli_taiwan.json" --ood "/path/to/out_of_distribution_data"
 
 ```
 Inside the config file, you have to define key `pretrained_config_path` to find the pre-trained weights that you want to fine-tune on.
@@ -69,8 +113,8 @@ Similarily, you can define paths `stored_models_path` and `logs_path` similar to
 
 To test on a pre-trained model, feel free to use:
 
-```
-$ python test_veli.py --config_path "./configs/Veli.json"
+```bash
+python test_veli.py --config_path "./configs/Veli.json"
 
 ```
 You can also use argument `stored_models_path` to indicate where the weights are stored, otherwise it will seek in `./trained_models/`.
@@ -83,8 +127,8 @@ The ood_data path should be the folder that contains the folders `ood_data_bulk`
 
 Example bash:
 
-```
-$ python test_veli.py --config_path "./configs/Veli_taiwan.json" --test_ood --ood_data "/path/to/ood_data"
+```bash
+python test_veli.py --config_path "./configs/Veli_taiwan.json" --test_ood --ood_data "/path/to/ood_data"
 
 ```
 
