@@ -26,14 +26,14 @@ parser = argparse.ArgumentParser(description="Process directory and config argum
 
 parser.add_argument(
     "--config_path",
-    default="./configs/Veli.json",   # 👈 your default goes here
+    default="./configs/Veli.json",   
     help="path to the config file (default: %(default)s)"
 )
 
 
 parser.add_argument(
     "--stored_models_path",
-    default="./trained_models/",   # 👈 your default goes here
+    default="./trained_models/",   
     help="path to the trained models folder (default: %(default)s)"
 )
 
