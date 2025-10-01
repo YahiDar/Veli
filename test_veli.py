@@ -324,19 +324,19 @@ for key, value in dataframes.items():
         # --- Store Results for this City ---
         results_data.append({
             'City': city_name,
-            'Self Recon Error': self_recon_error,
+            'MAE Relative to original LCS': self_recon_error,
             f'No-model MAE ({how_input})': input_mae_mean,
-            f'Denoise MAE ({how_recon_mean})': recon_mae_mean,
-            f'Denoise MAE ({how_recon_single})': recon_mae_single,
-            f'Denoise RMSE ({how_recon_mean})': recon_mse_mean,
-            f'Denoise RMSE ({how_recon_single})': recon_mse_single,
             f'No-model RMSE ({how_input})': input_rmse_mean,
+            f'Veli MAE ({how_recon_mean})': recon_mae_mean,
+            f'Veli MAE ({how_recon_single})': recon_mae_single,
+            f'Veli RMSE ({how_recon_mean})': recon_mse_mean,
+            f'Veli RMSE ({how_recon_single})': recon_mse_single,
         })
             
         
 
 
-print("========================= FINAL RESULTS SUMMARY ==========================================")
+print("================================================================= FINAL RESULTS SUMMARY ======================================================================")
 results_df = pd.DataFrame(results_data)
 results_df = results_df.set_index('City') 
 
@@ -346,4 +346,4 @@ pd.set_option('display.float_format', '{:.4f}'.format)
 
 print(results_df)
 
-print("==========================================================================================")
+print("==============================================================================================================================================================")

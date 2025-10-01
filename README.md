@@ -18,14 +18,48 @@ The `requirements.txt` file has all the libraries required to run this model. We
 
 The dataset is large in size, but the model is lightweight, so you can make it run as long as you have at least 500MB of VRAM.
 
-Make sure to download the dataset and run the instructions. The shell script in the AQ-SDR repository creates the dataset in the format required for this repository. The datasets should have the following two directory tress:
+Make sure to download the dataset and run the instructions. The shell script in the AQ-SDR repository creates the dataset in the format required for this repository. The dataset paths should have the following two directory trees (disregarding all other preprocessing):
+
+EU Data:
+
 ```
+final_dir_eudata
+|
+.
+.
+.
+
+└── final_dataset
+   ├── prepared_lcs_bulk
+   └── pre_prepared_datasets_unfiltered
+
+
+
+```
+OOD Data:
+
+```
+final_dir_ood
+|
+.
+.
+.
+
+└── final_dataset
+    ├── ood_data_bulk
+    └── prepared_ood_datasets
 
 ```
 
-```
+Scripts `train_veli.py` and `test_veli.py` are what you are going to need to run and experiment with the models.
 
-```
+Below you will find a very detailed explanation on how to run the environment for additional help.
+
+The following premade config files can be used as follow:
+- `./configs/Veli` has the pre-trained model in our paper with same hyperparameters
+- `./configs/Veli_train_from_scratch.json` can be used to re-train the model, with same hyperparameters
+- `./configs/Veli_taiwan.json` has the fine-tuned model for out-of-distribution (OOD) data from Taiwan.
+
 # Environment Setup
 
 All packages and dependencies used are available via two options:
@@ -101,7 +135,7 @@ The dataset path should be the folder that contains the following two folders: `
 
 To fine tune the data on out-of-distribution data, use:
 ```bash
-python fine_tune_taiwan.py --config_path "./configs/Veli_taiwan.json" --ood "/path/to/out_of_distribution_data"
+python fine_tune_taiwan.py --config_path "./configs/Veli_taiwan.json" --ood "/path_to_dataset/final_dir_ood/final_dataset"
 
 ```
 Inside the config file, you have to define key `pretrained_config_path` to find the pre-trained weights that you want to fine-tune on.
@@ -136,19 +170,17 @@ python test_veli.py --config_path "./configs/Veli_taiwan.json" --test_ood --ood_
 The following is a sample output from the testing script (on in-distribution data):
 
 ```
-========================= FINAL RESULTS SUMMARY ==========================================
-           Self Recon Error  No-model MAE (mean)  Denoise MAE (mean)  Denoise MAE (single)  Denoise RMSE (mean)  Denoise RMSE (single)  No-model RMSE (mean)
+================================================================= FINAL RESULTS SUMMARY ======================================================================
+           MAE Relative to original LCS  No-model MAE (mean)  No-model RMSE (mean)  Veli MAE (mean)  Veli MAE (single)  Veli RMSE (mean)  Veli RMSE (single)
 City                                                                                                                                                        
-rotterdam           23.0769              21.2079              3.7245                3.7245               5.0753                 5.0753               42.1310
-utrecht             32.6548              24.0664              4.3244                4.3244               6.1100                 6.1100               39.4923
-amsterdam           12.3240              11.8206              3.6313                3.6313               5.3375                 5.3375               20.2712
-groningen            3.0075               3.2397              3.2346                3.2346               4.5635                 4.5635                4.7124
-hague                3.0174               3.4428              3.4081                3.4081               4.5547                 4.5547                4.6346
-ijmuiden             3.2863               4.2821              3.5752                3.5752               4.5629                 4.5629                7.2654
-nijmegen             3.0306               5.4456              5.3441                5.3441               7.0366                 7.0366                7.4129
-==========================================================================================
-
-
+rotterdam                       22.8099              21.0497               42.0942           3.4937             3.4937            4.8272              4.8272
+utrecht                         32.6555              24.0222               39.4749           4.2683             4.2683            6.0409              6.0409
+amsterdam                       12.3012              11.6981               20.2150           3.6057             3.6057            5.3456              5.3456
+groningen                        2.9895               3.1105                4.5315           3.1477             3.1477            4.4146              4.4146
+hague                            3.0981               3.3686                4.5101           3.2790             3.2790            4.3581              4.3581
+ijmuiden                         3.3657               4.1239                7.0861           3.4724             3.4724            4.3717              4.3717
+nijmegen                         3.0571               5.4688                7.4308           5.3286             5.3286            6.9867              6.9867
+==============================================================================================================================================================
 ```
 
 
@@ -158,7 +190,7 @@ The following is a description of the meaning behind config files and the usage.
 
 ```
 {
-    "dataset_path": "/home/yahia/final_dataset_replication/full_dataset", #the path to the dataset (in distribution)
+    "dataset_path": "/home/yahia/final_dataset_replication/final_dataset", #the path to the dataset (in distribution)
 
     "pretrained_config_path": "/home/yahia/Veli/configs/Veli.json", #for out of distribution data fine-tuning: define the config file for the pre-trained model to fine-tune on. required.
 

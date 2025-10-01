@@ -143,12 +143,12 @@ def model_testing(config_path,
 
                 # --- Store Results for this City ---
                 results_data.append({
-                    'City': city_name,
-                    'Self Recon Error': self_recon_error,
-                    f'No-model MAE ({how_input})': input_mae_mean,
-                    f'Denoise MAE ({how_recon_mean})': recon_mae_mean,
-                    f'Denoise MAE ({how_recon_single})': recon_mae_single
-                })
+            'City': city_name,
+            'MAE Relative to original LCS': self_recon_error,
+            f'No-model MAE ({how_input})': input_mae_mean,
+            f'Veli MAE ({how_recon_mean})': recon_mae_mean,
+            f'Veli MAE ({how_recon_single})': recon_mae_single,
+        })
 
 
         log_message("========================= FINAL RESULTS SUMMARY ==========================================",test_log_path)
