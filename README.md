@@ -6,6 +6,15 @@ Access the dataset repository through the [Air Quality Sensor Data Repository (A
 If you are going to use either this work on the AQ-SDR dataset, please make sure to cite
 
 ```
+@misc{Yahia2025Veli,
+      title={Veli: Unsupervised Method and Unified Benchmark for Low-Cost Air Quality Sensor Correction}, 
+      author={Yahia Dalbah and Marcel Worring and Yen-Chia Hsu},
+      year={2025},
+      eprint={2508.02724},
+      archivePrefix={arXiv},
+      primaryClass={eess.SP},
+      url={https://arxiv.org/abs/2508.02724}, 
+}
 
 ```
 
@@ -18,7 +27,9 @@ The `requirements.txt` file has all the libraries required to run this model. We
 
 The dataset is large in size, but the model is lightweight, so you can make it run as long as you have at least 500MB of VRAM.
 
-Make sure to download the dataset and run the instructions. The shell script in the AQ-SDR repository creates the dataset in the format required for this repository. The dataset paths should have the following two directory trees (disregarding all other preprocessing):
+Make sure to download the dataset and run the instructions. The shell script in the AQ-SDR repository creates the dataset in the format required for this repository. Follow the directions in the AQ-SDR repository. Here we highlight the important part for Veli:
+
+The dataset paths should have the following two directory trees (disregarding all other preprocessing):
 
 EU Data:
 
@@ -33,9 +44,11 @@ final_dir_eudata
    ├── prepared_lcs_bulk
    └── pre_prepared_datasets_unfiltered
 
-
-
 ```
+`final_dataset` contains the data that we used in modeling Veli.
+`prepared_lcs_bulk` contains the LCS data without reference station data for unsupervised training.
+`pre_prepared_datasets_unfiltered` contains files with reference stations used for verification purposes.
+
 OOD Data:
 
 ```
@@ -50,6 +63,9 @@ final_dir_ood
     └── prepared_ood_datasets
 
 ```
+`final_dataset` contains the data that we used in modeling Veli.
+`ood_data_bulk` contains the LCS data without reference station data for unsupervised training.
+`prepared_ood_datasets` contains files with reference stations used for verification purposes.
 
 Scripts `train_veli.py` and `test_veli.py` are what you are going to need to run and experiment with the models.
 
