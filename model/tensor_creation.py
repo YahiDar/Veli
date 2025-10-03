@@ -6,16 +6,13 @@ import random
 import os
 from utils.geoutils import *
 
-# STATIONS_WITHIN_GRIDS = load_json_file(f'{os.path.dirname(metadata_creation.ROOT)}/metadata/stations_within_grids/stations_within_grids_5000.json')
-# SEED = 1999
 ''' DATASET 1 WITH VAL '' '''
 '''
 Create dataset1 and 2 are 'fixed' datasets - do NOT change
 
 '''
 def load_dataset(path, city, shuffle_col = False):
-    #So far, implemented cities are: 
-    #implemented_cities = ['rotterdam', 'utrecht', 'amsterdam', 'groningen', 'hague', 'ijmuiden', 'nijmegen']
+
     
     file_list_lcs = [k for k in os.listdir(path) if city in k and 'lcs' in k]
     file_list_ref = [k for k in os.listdir(path) if city in k and 'ref' in k]
@@ -305,10 +302,6 @@ def merge_bulk_csv(directory_path, shuffle_col=False, shuffle_cities_order = Fal
         # Read the CSV file
         df = pd.read_csv(file_path)
         
-        # Validate that the DataFrame has 11 columns (time + 10 others)
-        # if len(df.columns) != 11:
-        #     raise ValueError(f"File {csv_file} does not have 11 columns as expected")
-        
         # Create a new dummy index column
         df['time'] = range(current_row_index, current_row_index + len(df))
         current_row_index += len(df)
@@ -337,29 +330,6 @@ def merge_bulk_csv(directory_path, shuffle_col=False, shuffle_cities_order = Fal
     merged_df = pd.concat(dataframes, ignore_index=True)
     
     return merged_df
-# def process_all_dataframes(dataframes_dict, exclude_city="amsterdam", num_cols=10):
-#     """
-#     Process all dataframes, merging _lcs and _ref separately.
-    
-#     Parameters:
-#     -----------
-#     dataframes_dict : dict
-#         Dictionary containing all dataframes with keys as dataframe names
-#     exclude_city : str
-#         City to exclude from merging
-#     num_cols : int
-#         Number of data columns in the original dataframes (excluding time)
-        
-#     Returns:
-#     --------
-#     tuple
-#         (merged_lcs_df, merged_ref_df)
-#     """
-#     merged_lcs = merge_dataframes(dataframes_dict, exclude_city=exclude_city, suffix="_lcs")
-#     # merged_ref = merge_dataframes(dataframes_dict, exclude_city=exclude_city, suffix="_ref")
-    
-#     return merged_lcs
-
 
 
 def inject_na(df: pd.DataFrame,

@@ -319,6 +319,8 @@ if test:
     print(f' Testing now: {config_path}')
     model_testing(config_path,
                     dataframes = dataframes,
-                    dataloaders = dataloaders
+                    dataloaders = dataloaders,
+                    stored_models_path = stored_models_path,
+                    logs_path = logs_path 
                 ) 
 

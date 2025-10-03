@@ -185,9 +185,6 @@ def infer_to_dataframe(model,
             out = y_mean
         if add_noise:
             assert not reparameterize_y, "parameterize_y has to be false."
-            # std_noise = torch.exp(0.5 * logvar_sens)
-            # eps_noise = torch.randn_like(std_noise)
-            # out = out + mu_sens + eps_noise * std_noise
             out = out + mu_sens
         if return_z:
             z = model.reparameterize(mu, logvar)
@@ -586,14 +583,12 @@ def sample_input_and_latent(error_output, model,
     """
 
     error_output=error_output.reset_index(drop=True)
-    # 1. Choose n random points from the dataframe
     indices = random.sample(range(len(error_output)), n)
     indices.sort()
     # selected_points = error_output.iloc[indices].copy()
     colors = plt.cm.tab10(np.linspace(0, 1, n))
     # selected_points['color'] = [tuple(color) for color in colors]
     
-    # 2. Create dataloader for the selected points
     dataloader = create_dataloader(
         error_output,  # Remove color column before creating dataloader
         
@@ -615,12 +610,6 @@ def sample_input_and_latent(error_output, model,
     return mu_values, logvar_values, selected_points, output_df
 
     
-    
-'''
-edit to make it return the output as well??
-'''
-
-
 
 
 
@@ -675,14 +664,11 @@ def fill_missing_hours(df: pd.DataFrame, time_col: str = 'time') -> pd.DataFrame
         A new DataFrame sorted by `time_col`, with no gaps in hourly timestamps.
     """
 
-    # 2) Build the full hourly index from min to max
     start, end = df[time_col].iloc[0], df[time_col].iloc[-1]
     full_times = np.arange(start, end + 3600, 3600)
 
-    # 3) Create a DataFrame of the full time series
     full_df = pd.DataFrame({time_col: full_times})
 
-    # 4) Merge original onto full, so missing times get NaNs
     merged = full_df.merge(df, on=time_col, how='left')
 
     return merged

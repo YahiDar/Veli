@@ -176,21 +176,6 @@ if test_ood:
         'Keelung_lcs': Keelung_lcs,
         'Keelung_ref': Keelung_ref
         }
-    cities = [
-        'Taichung1',
-        'Taichung4',
-        'Taichung6',
-        'Tainan1',
-        'Tainan3',
-        'Tainan6',
-        'Taipei1',
-        'Taipei',
-        'TaoyuanCity1',
-        'TaoyuanCity3',
-        'TaoyuanCity4',
-        'TaoyuanCity5',
-        'Keelung',
-        'PuziCity']
     
     input_dim = len(Keelung_lcs.columns) - 1
 
@@ -279,7 +264,7 @@ for key, value in dataframes.items():
                                        infer_na = infer_na,
                                        reparameterize_y=reparameterize_y,
                                        add_noise = add_noise)
-        # print(output_df.iloc[:,1:].min())
+     
 
         errors = calculate_column_errors(value, output_df)
         self_recon_error = errors.iloc[-1, 1] # Get the specific error value you were printing

@@ -21,13 +21,13 @@ def model_testing(config_path,
                   dataframes, 
                   dataloaders, 
                   error_calculation_range_start = 0, 
-                  error_calculation_range_end = float('inf')):
+                  error_calculation_range_end = float('inf'),
+                  stored_models_path ='./trained_models/',
+                  logs_path = './logs/'):
     
         loaded_params = load_hyperparameters(config_path)
-        logs_path = './logs/'
+       
 
-        stored_models_path = './trained_models/'
-        #     path_to_pretrained = loaded_params['path_to_pretrained']
         path_to_pretrained = os.path.join(stored_models_path,os.path.basename(config_path).split('.json')[0]+'.pth')
         # Hyperparameters
         model_name = loaded_params['model_name']
@@ -38,7 +38,7 @@ def model_testing(config_path,
         test_log_path = os.path.join(logs_path,os.path.basename(config_path).split('.json')[0],'test_log.log')
         #     test_log_path = os.path.join(loaded_params['log_path'],'test_log.log')
         if not os.path.exists(os.path.dirname(test_log_path)):
-                os.makedirs(os.path.dirname(test_log_path))
+            os.makedirs(os.path.dirname(test_log_path))
         device = torch.device(loaded_params['device'])
 
         model = model_loader(model_name = model_name,

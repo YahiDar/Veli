@@ -1,5 +1,5 @@
 {
-    "dataset_path": "/home/yahia/final_dataset_replication/final_dataset",
+    "dataset_path": "/home/yahia/final_dir_eudata/final_dataset/",
     "pretrained_config_path": "/home/yahia/Veli/configs/Veli.json",
 
     "load_pretrained": false,
