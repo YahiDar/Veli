@@ -1,0 +1,51 @@
+{
+    "dataset_path": "/home/yahia/final_dir_eudata/final_dataset/",
+
+    "load_pretrained": false,
+
+    
+    "train_split": "all",
+    "train_suffix": "_lcs",
+    "test_suffix": "_ref",
+    "shuffle_data_cols": true,
+    "shuffle_cities_order": true,
+    "full_shuffle": true,
+    "mask_value": 0,
+
+
+    "fill_hour_rows": false,
+    
+    
+    "test": true,
+
+    "model_name": "Veli",
+    "loss": "huber",
+    "distribution": "gaussian",
+
+
+    "no_relu": false,
+    "hidden_dim": 32,
+    "latent_dim": 1,
+    "beta_z": 10,
+    "beta_y": 0.1,
+    "reconstruction_factor": 1,
+
+
+    "shuffle_time_order": true,
+    "shuffle_sensor_order": true,
+    "reorder_probability": 0.5,
+
+    "batch_size": 64,
+    "learning_rate": 1e-6,
+    "optimizer_step_size": 10,
+    "optimizer_gamma": 0.5,
+    "num_epochs": 100,
+    "clip_gradient": true,
+
+    "epoch_print_divider": 1,
+    "print_loss": true,
+    "device": "cuda",
+    "model_save_period": 33
+
+
+}
