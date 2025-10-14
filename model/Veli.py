@@ -11,6 +11,10 @@ from model.learning_utils import *
 from model.tensor_creation import *
 from model.model_utils import *
 
+'''
+Disclaimer: You will see in the model building us using 'u' to refer to 'psi' in the paper. they are identical.
+
+'''
 
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
