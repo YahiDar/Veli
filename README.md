@@ -125,7 +125,7 @@ pip install -r requirements.txt
 # Details
 Inside the `/model/` folder you will find:
 
-- The PyTorch model and model building files are all available in `Veli.py`. 
+- The PyTorch model and model building files are all available in `Veli.py`. `u` in the model building refers to $\psi$ in our paper.
 - The loss functions among other model building supports are in the `model_utils.py` file.
 - The functions to create dataset tensors and dataloaders are in the `tensor_creation` file.
 - Support functions for model builders and learning utilities are in the `model_builders.py` and `learning_utils.py`, repsectively.
